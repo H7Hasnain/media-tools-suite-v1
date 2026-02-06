@@ -1,0 +1,16 @@
+{
+  "name": "social-video-downloader",
+  "version": "1.0.0",
+  "description": "Node.js video downloader for YouTube, Facebook, TikTok, Instagram",
+  "main": "video_downloader_node.js",
+  "scripts": {
+    "download": "node video_downloader_node.js",
+    "start": "node video_downloader_node.js"
+  },
+  "dependencies": {
+    "ytdl-core": "^4.11.5",
+    "tiktok-scraper": "^1.4.36",
+    "axios": "^1.6.0",
+    "fs-extra": "^11.2.0"
+  }
+}

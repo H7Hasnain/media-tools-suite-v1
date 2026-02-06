@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Media Tools Suite</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="/style.css">
+</head>
+
+<body>
+  <div class="app">
+    <header class="header">
+      <h1 class="logo">MediaTools</h1>
+      <p class="tagline">The all-in-one media utility suite</p>
+      <a href="api_docs.html" class="api-link">📚 API Documentation</a>
+      
+      <!-- App Access Key Input -->
+      <div style="margin-top: 1rem; text-align: center;">
+        <label for="app-api-key" style="color: var(--text-muted); font-size: 0.85rem; margin-right: 0.5rem;">App Access Key:</label>
+        <input type="password" id="app-api-key" value="123456" 
+          style="padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-family: var(--font-mono); width: 120px; text-align: center;">
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="download">Download</button>
+      <button class="tab" data-tab="metadata">Details</button>
+      <button class="tab" data-tab="background">Magic Erase</button>
+      <button class="tab" data-tab="compress">Compress</button>
+      <button class="tab" data-tab="dubbing">AI Dubbing</button>
+      <button class="tab" data-tab="scraper">Web Scraper</button>
+    </nav>
+
+    <main class="content">
+      <!-- Video Download -->
+      <section id="download" class="panel active">
+        <div class="card">
+          <h2>Video Downloader</h2>
+          <p class="hint">Download videos from YouTube, TikTok, Facebook, and Instagram</p>
+
+          <div class="download-flow">
+            <div class="step">
+              <span class="step-title">Step 1</span>
+              <div class="field">
+                <label for="download-url">Paste Video Link</label>
+                <input type="url" id="download-url" placeholder="https://www.youtube.com/watch?v=..." required>
+              </div>
+              <div class="field">
+                <label for="download-browser">Authentication (If Blocked)</label>
+                <select id="download-browser">
+                  <option value="">None (Default)</option>
+                  <option value="chrome">Chrome</option>
+                  <option value="firefox">Firefox</option>
+                  <option value="edge">Edge</option>
+                  <option value="opera">Opera</option>
+                  <option value="brave">Brave</option>
+                </select>
+              </div>
+              <button type="button" class="btn primary" id="fetch-quality-btn"
+                style="width: 100%; margin-top: 1rem;">Continue to Qualities</button>
+            </div>
+
+            <div id="quality-step" class="step hidden"
+              style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+              <span class="step-title">Step 2</span>
+              <div class="video-preview" id="video-preview"></div>
+              <div class="field">
+                <label for="download-quality">Select Preferred Quality</label>
+                <select id="download-quality"></select>
+              </div>
+              <div class="row">
+                <div class="field checkbox">
+                  <label><input type="checkbox" id="download-audio"> Audio Only (MP3)</label>
+                </div>
+                <div class="field checkbox">
+                  <label><input type="checkbox" id="download-simple"> Simple Mode</label>
+                </div>
+              </div>
+              <button type="button" class="btn primary" id="download-btn" style="width: 100%; margin-top: 1rem;">Start
+                Download</button>
+            </div>
+          </div>
+
+          <div id="download-status" class="status hidden"></div>
+          <div id="download-result" class="result hidden"></div>
+        </div>
+      </section>
+
+      <!-- Video Metadata -->
+      <section id="metadata" class="panel">
+        <div class="card">
+          <h2>Video Details</h2>
+          <p class="hint">Extract title, tags, and engagement stats without downloading</p>
+          <form id="metadata-form" class="form">
+            <div class="field">
+              <label for="metadata-url">Video URL</label>
+              <input type="url" id="metadata-url" placeholder="https://www.youtube.com/watch?v=..." required>
+            </div>
+            <div class="field">
+              <label for="metadata-browser">Use cookies from (if blocked)</label>
+              <select id="metadata-browser">
+                <option value="">None (Default)</option>
+                <option value="chrome">Chrome</option>
+                <option value="firefox">Firefox</option>
+                <option value="edge">Edge</option>
+                <option value="opera">Opera</option>
+                <option value="brave">Brave</option>
+              </select>
+            </div>
+            <button type="submit" class="btn primary" id="metadata-btn">Get Details</button>
+          </form>
+          <div id="metadata-status" class="status hidden"></div>
+          <div id="metadata-result" class="result hidden"></div>
+        </div>
+      </section>
+
+      <!-- Background Remover -->
+      <section id="background" class="panel">
+        <div class="card">
+          <h2>Magic Erase</h2>
+          <p class="hint">Remove backgrounds from any image using AI</p>
+          <form id="background-form" class="form">
+            <div class="field">
+              <label for="background-file">Choose Image</label>
+              <input type="file" id="background-file" accept="image/jpeg,image/png,image/webp,image/jpg" required>
+            </div>
+            <div class="row">
+              <div class="field">
+                <label for="background-model">AI Strength</label>
+                <select id="background-model">
+                  <option value="isnet-general-use">Ultra High Quality (Recommended)</option>
+                  <option value="u2net">Standard Quality (Reliable)</option>
+                  <option value="u2net_human_seg">Portraits (People Only)</option>
+                  <option value="silueta">Ultra Fast (Sharp Edges)</option>
+                </select>
+              </div>
+              <div class="field checkbox" style="align-self: flex-end; margin-bottom: 0.8rem;">
+                <label><input type="checkbox" id="background-enhance" checked> Enhance Quality</label>
+              </div>
+            </div>
+            <button type="submit" class="btn primary" id="background-btn" style="width: 100%;">Erase Background</button>
+          </form>
+          <div id="background-status" class="status hidden"></div>
+          <div id="background-result" class="result hidden"></div>
+        </div>
+      </section>
+
+      <!-- Compress Tab -->
+      <section id="compress" class="panel">
+        <div class="card">
+          <h2 class="card-title">🗜️ Compress Media</h2>
+          <p class="card-desc">Efficiently reduce image or video file size while maintaining quality.</p>
+
+          <form id="compress-form">
+            <div class="field">
+              <label for="compress-file">Choose Image or Video</label>
+              <input type="file" id="compress-file" accept="image/*,video/*" required>
+            </div>
+
+            <div class="field">
+              <label for="compress-mode">Compression Strength</label>
+              <select id="compress-mode">
+                <option value="standard">Standard (Recommended)</option>
+                <option value="extreme">Ultra Fast / Smallest File</option>
+                <option value="fast">Maximum Quality / Larger File</option>
+              </select>
+              <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.4rem;">
+                * Images use 70% quality balanced compression.
+              </p>
+            </div>
+
+            <button type="submit" class="btn primary" id="compress-btn" style="width: 100%;">Start Compression</button>
+          </form>
+
+          <div id="compress-status" class="status hidden"></div>
+          <div id="compress-result" class="hidden" style="margin-top: 1.5rem; text-align: center;">
+            <p style="color:var(--accent); font-weight:500;">Compression Complete!</p>
+            <p style="font-size:0.85rem; color:var(--text-muted); margin-top:0.4rem;">Your file has been downloaded.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dubbing Tab -->
+      <section id="dubbing" class="panel">
+        <div class="card">
+          <h2 class="card-title">🎙️ AI Dubbing for YouTubers</h2>
+          <p class="card-desc">Paste a YouTube URL <strong>or</strong> upload a video file — one input is enough. Then
+            translation and voice synthesis (ElevenLabs or free voices).
+          </p>
+
+          <div id="dubbing-form">
+            <div class="field">
+              <label for="dubbing-youtube-url">YouTube URL</label>
+              <input type="url" id="dubbing-youtube-url" placeholder="https://www.youtube.com/watch?v=...">
+              <small style="color:var(--text-muted);">Paste a link — transcript is fetched with timestamps
+                (fast).</small>
+            </div>
+            <div class="field" style="margin-top: 0.5rem;">
+              <label for="dubbing-file">Or upload a video file</label>
+              <input type="file" id="dubbing-file" accept="video/*">
+              <small style="color:var(--text-muted);">For non-YouTube videos; uses Vosk/Whisper for
+                transcription.</small>
+            </div>
+
+            <div class="field">
+              <label for="dubbing-voice-provider">Voice</label>
+              <select id="dubbing-voice-provider">
+                <option value="elevenlabs">ElevenLabs (API)</option>
+                <option value="free-male">Free — Male voice</option>
+                <option value="free-female">Free — Female voice</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label for="dubbing-groq-api-key">Groq API Key (optional — best transcription, word-level)</label>
+              <input type="password" id="dubbing-groq-api-key" placeholder="e.g. gsk_... for Whisper Large v3">
+              <small style="color:var(--text-muted);">Improves dubbing quality with word-by-word timestamps. Get a key
+                at console.groq.com</small>
+            </div>
+
+            <div id="dubbing-elevenlabs-fields" class="row">
+              <div class="field">
+                <label for="dubbing-api-key">ElevenLabs API Key</label>
+                <input type="password" id="dubbing-api-key" placeholder="Enter your API Key">
+              </div>
+              <div class="field">
+                <label for="dubbing-voice-id">Voice ID</label>
+                <input type="text" id="dubbing-voice-id" placeholder="e.g. 21m00Tcm4llvDq8ikWAM">
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="field">
+                <label for="dubbing-from-lang">From language</label>
+                <select id="dubbing-from-lang">
+                  <option value="auto">Auto (detect from video)</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi</option>
+                  <option value="ur">Urdu</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="pt">Portuguese</option>
+                  <option value="ar">Arabic</option>
+                  <option value="zh">Chinese</option>
+                  <option value="ja">Japanese</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="dubbing-lang">To language</label>
+                <select id="dubbing-lang">
+                  <option value="auto">Same as video</option>
+                  <option value="en">English</option>
+                  <option value="hi">Hindi (हिन्दी)</option>
+                  <option value="ur">Urdu (اردو)</option>
+                  <option value="es">Spanish</option>
+                  <option value="fr">French</option>
+                  <option value="de">German</option>
+                  <option value="pt">Portuguese</option>
+                  <option value="ar">Arabic</option>
+                  <option value="zh">Chinese</option>
+                  <option value="ja">Japanese</option>
+                </select>
+              </div>
+            </div>
+
+            <button type="button" class="btn primary" id="dubbing-btn" style="width: 100%;">Start AI Dubbing</button>
+          </div>
+
+          <div id="dubbing-progress-wrap" class="hidden" style="margin-top: 1rem;">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 0.35rem; font-size: 0.9rem;">
+              <span id="dubbing-progress-text">Initializing…</span>
+              <span id="dubbing-progress-pct">0%</span>
+            </div>
+            <div style="height: 8px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden;">
+              <div id="dubbing-progress-bar"
+                style="height: 100%; width: 0%; background: var(--accent); border-radius: 4px; transition: width 0.3s ease;">
+              </div>
+            </div>
+          </div>
+          <div id="dubbing-status" class="status hidden"></div>
+          <div id="dubbing-result" class="hidden" style="margin-top: 2rem; text-align: center;">
+            <div class="success-icon" style="font-size:3rem; margin-bottom:1rem">🎬</div>
+            <p style="color:var(--accent); font-weight:600; font-size:1.1rem">Dubbed Video is Ready!</p>
+            <p style="font-size:0.9rem; color:var(--text-muted); margin:0.5rem 0 1.5rem">The video now contains 2 audio
+              tracks: <br> 1. Original 2. Dubbed</p>
+            <button class="btn primary" id="dubbing-download-btn" style="width:100%">Download Dubbed Video</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Web Scraper Tab -->
+      <section id="scraper" class="panel">
+        <div class="card">
+          <h2>Web Scraper</h2>
+          <p class="hint">Extract text content from JS-heavy or protected websites</p>
+          <form id="scraper-form" class="form">
+            <div class="field">
+              <label for="scraper-url">Target URL</label>
+              <input type="url" id="scraper-url" placeholder="https://example.com/..." required>
+            </div>
+            <div class="field">
+              <label for="scraper-wait">Scrape Depth</label>
+              <select id="scraper-wait">
+                <option value="networkidle">Deep Scan (Full JS Load)</option>
+                <option value="load">Standard Scan (Immediate)</option>
+                <option value="domcontentloaded">Fast Scan (Text Only)</option>
+              </select>
+            </div>
+            <button type="submit" class="btn primary" id="scraper-btn" style="width: 100%;">Scrape Content</button>
+          </form>
+          <div id="scraper-status" class="status hidden"></div>
+          <div id="scraper-result" class="result hidden"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="branding-footer">
+      <p>Made by <strong>Nisarautomates.com</strong>, Founder is <strong>Hasnain Nisar</strong>.<br>You can google him,
+        Thanks for using this.</p>
+    </footer>
+  </div>
+  <script src="/app.js"></script>
+</body>
+
+</html>
