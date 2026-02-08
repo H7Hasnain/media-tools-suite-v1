@@ -4,32 +4,138 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Media Tools Suite</title>
+  <title>Media Tools Suite & Scrapers</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@300;400;500;600;700&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="/style.css">
+  <style>
+    /* Login Modal Styles */
+    .login-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 1000;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      backdrop-filter: blur(5px);
+    }
+
+    .login-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+      width: 100%;
+      max-width: 400px;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .login-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .login-header h1 {
+      font-size: 1.8rem;
+      margin-bottom: 0.5rem;
+      background: linear-gradient(135deg, var(--accent) 0%, #a855f7 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Scraper Tool Selection */
+    .scraper-tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .scraper-tool-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .scraper-tool-card:hover,
+    .scraper-tool-card.active {
+      border-color: var(--accent);
+      background: rgba(var(--accent-rgb), 0.1);
+      transform: translateY(-2px);
+    }
+
+    .scraper-tool-icon {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      display: block;
+    }
+
+    .scraper-tool-name {
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+  </style>
 </head>
 
 <body>
-  <div class="app">
+  <!-- Login Modal -->
+  <div id="login-overlay" class="login-overlay hidden">
+    <div class="login-card">
+      <div class="login-header">
+        <h1>MediaTools Login</h1>
+        <p style="color: var(--text-muted)">Enter your credentials to access tools.</p>
+      </div>
+      <form id="login-form">
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="login-email" required placeholder="name@example.com">
+        </div>
+        <div class="field">
+          <label>Password</label>
+          <input type="password" id="login-password" required placeholder="••••••••">
+        </div>
+        <div id="login-error" class="status error hidden" style="margin-bottom: 1rem;"></div>
+        <button type="submit" class="btn primary" style="width: 100%">Login</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="app" id="main-app">
     <header class="header">
-      <h1 class="logo">MediaTools</h1>
-      <p class="tagline">The all-in-one media utility suite</p>
-      <a href="api_docs.html" class="api-link">📚 API Documentation</a>
-      
-      <!-- App Access Key Input -->
-      <div style="margin-top: 1rem; text-align: center;">
-        <label for="app-api-key" style="color: var(--text-muted); font-size: 0.85rem; margin-right: 0.5rem;">App Access Key:</label>
-        <input type="password" id="app-api-key" value="123456" 
-          style="padding: 0.4rem 0.8rem; border-radius: 6px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); font-family: var(--font-mono); width: 120px; text-align: center;">
+      <div style="display: flex; justify-content: space-between; align-items: center;">
+        <div>
+          <h1 class="logo">MediaTools</h1>
+          <p class="tagline">The all-in-one media utility & scraping suite</p>
+        </div>
+        <button id="auth-btn" class="btn" style="font-size: 0.8rem; padding: 0.4rem 0.8rem;">Login</button>
+      </div>
+      <div style="margin-top: 0.5rem; display: flex; gap: 1rem; align-items: center;">
+        <a href="api_docs.html" class="api-link">📚 API Documentation</a>
+        <div style="font-size: 0.8rem; color: var(--text-muted);">
+          API Key: <code id="display-api-key"
+            style="background: var(--bg-elevated); padding: 2px 6px; border-radius: 4px;">...</code>
+        </div>
       </div>
     </header>
 
     <nav class="tabs">
       <button class="tab active" data-tab="download">Download</button>
+      <button class="tab" data-tab="advanced-scrapers">Social Scrapers</button>
       <button class="tab" data-tab="metadata">Details</button>
       <button class="tab" data-tab="background">Magic Erase</button>
       <button class="tab" data-tab="compress">Compress</button>
@@ -57,9 +163,6 @@
                   <option value="">None (Default)</option>
                   <option value="chrome">Chrome</option>
                   <option value="firefox">Firefox</option>
-                  <option value="edge">Edge</option>
-                  <option value="opera">Opera</option>
-                  <option value="brave">Brave</option>
                 </select>
               </div>
               <button type="button" class="btn primary" id="fetch-quality-btn"
@@ -92,6 +195,72 @@
         </div>
       </section>
 
+      <!-- Advanced Scrapers -->
+      <section id="advanced-scrapers" class="panel">
+        <div class="card">
+          <h2>Social Media & Data Scrapers</h2>
+          <p class="hint">Select a tool to start scraping data</p>
+
+          <div class="scraper-tools-grid">
+            <div class="scraper-tool-card active" data-tool="tiktok">
+              <span class="scraper-tool-icon">🎵</span>
+              <span class="scraper-tool-name">TikTok</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="instagram">
+              <span class="scraper-tool-icon">📸</span>
+              <span class="scraper-tool-name">Instagram</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="facebook">
+              <span class="scraper-tool-icon">📘</span>
+              <span class="scraper-tool-name">Facebook</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="twitter">
+              <span class="scraper-tool-icon">🐦</span>
+              <span class="scraper-tool-name">Twitter/X</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="reddit">
+              <span class="scraper-tool-icon">🤖</span>
+              <span class="scraper-tool-name">Reddit</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="linkedin">
+              <span class="scraper-tool-icon">💼</span>
+              <span class="scraper-tool-name">LinkedIn</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="google-maps">
+              <span class="scraper-tool-icon">📍</span>
+              <span class="scraper-tool-name">Google Maps</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="ecommerce">
+              <span class="scraper-tool-icon">🛍️</span>
+              <span class="scraper-tool-name">E-commerce</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="facebook-ads">
+              <span class="scraper-tool-icon">📢</span>
+              <span class="scraper-tool-name">FB Ads</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="email">
+              <span class="scraper-tool-icon">📧</span>
+              <span class="scraper-tool-name">Email Verify</span>
+            </div>
+            <div class="scraper-tool-card" data-tool="website-crawler">
+              <span class="scraper-tool-icon">🕷️</span>
+              <span class="scraper-tool-name">Crawler</span>
+            </div>
+          </div>
+
+          <!-- Dynamic Form Container -->
+          <div id="scraper-dynamic-form" style="padding-top: 1rem; border-top: 1px solid var(--border);">
+            <!-- Form content will be injected by JS -->
+            <div class="field">
+              <label>Loading tool...</label>
+            </div>
+          </div>
+
+          <div id="adv-scraper-status" class="status hidden"></div>
+          <div id="adv-scraper-result" class="result hidden"></div>
+        </div>
+      </section>
+
       <!-- Video Metadata -->
       <section id="metadata" class="panel">
         <div class="card">
@@ -108,9 +277,6 @@
                 <option value="">None (Default)</option>
                 <option value="chrome">Chrome</option>
                 <option value="firefox">Firefox</option>
-                <option value="edge">Edge</option>
-                <option value="opera">Opera</option>
-                <option value="brave">Brave</option>
               </select>
             </div>
             <button type="submit" class="btn primary" id="metadata-btn">Get Details</button>
@@ -170,9 +336,6 @@
                 <option value="extreme">Ultra Fast / Smallest File</option>
                 <option value="fast">Maximum Quality / Larger File</option>
               </select>
-              <p style="font-size:0.75rem; color:var(--text-muted); margin-top:0.4rem;">
-                * Images use 70% quality balanced compression.
-              </p>
             </div>
 
             <button type="submit" class="btn primary" id="compress-btn" style="width: 100%;">Start Compression</button>
@@ -190,22 +353,16 @@
       <section id="dubbing" class="panel">
         <div class="card">
           <h2 class="card-title">🎙️ AI Dubbing for YouTubers</h2>
-          <p class="card-desc">Paste a YouTube URL <strong>or</strong> upload a video file — one input is enough. Then
-            translation and voice synthesis (ElevenLabs or free voices).
-          </p>
+          <p class="card-desc">Paste a YouTube URL <strong>or</strong> upload a video file — one input is enough.</p>
 
           <div id="dubbing-form">
             <div class="field">
               <label for="dubbing-youtube-url">YouTube URL</label>
               <input type="url" id="dubbing-youtube-url" placeholder="https://www.youtube.com/watch?v=...">
-              <small style="color:var(--text-muted);">Paste a link — transcript is fetched with timestamps
-                (fast).</small>
             </div>
             <div class="field" style="margin-top: 0.5rem;">
               <label for="dubbing-file">Or upload a video file</label>
               <input type="file" id="dubbing-file" accept="video/*">
-              <small style="color:var(--text-muted);">For non-YouTube videos; uses Vosk/Whisper for
-                transcription.</small>
             </div>
 
             <div class="field">
@@ -215,13 +372,6 @@
                 <option value="free-male">Free — Male voice</option>
                 <option value="free-female">Free — Female voice</option>
               </select>
-            </div>
-
-            <div class="field">
-              <label for="dubbing-groq-api-key">Groq API Key (optional — best transcription, word-level)</label>
-              <input type="password" id="dubbing-groq-api-key" placeholder="e.g. gsk_... for Whisper Large v3">
-              <small style="color:var(--text-muted);">Improves dubbing quality with word-by-word timestamps. Get a key
-                at console.groq.com</small>
             </div>
 
             <div id="dubbing-elevenlabs-fields" class="row">
@@ -241,15 +391,7 @@
                 <select id="dubbing-from-lang">
                   <option value="auto">Auto (detect from video)</option>
                   <option value="en">English</option>
-                  <option value="hi">Hindi</option>
-                  <option value="ur">Urdu</option>
                   <option value="es">Spanish</option>
-                  <option value="fr">French</option>
-                  <option value="de">German</option>
-                  <option value="pt">Portuguese</option>
-                  <option value="ar">Arabic</option>
-                  <option value="zh">Chinese</option>
-                  <option value="ja">Japanese</option>
                 </select>
               </div>
               <div class="field">
@@ -257,15 +399,9 @@
                 <select id="dubbing-lang">
                   <option value="auto">Same as video</option>
                   <option value="en">English</option>
-                  <option value="hi">Hindi (हिन्दी)</option>
-                  <option value="ur">Urdu (اردو)</option>
                   <option value="es">Spanish</option>
                   <option value="fr">French</option>
                   <option value="de">German</option>
-                  <option value="pt">Portuguese</option>
-                  <option value="ar">Arabic</option>
-                  <option value="zh">Chinese</option>
-                  <option value="ja">Japanese</option>
                 </select>
               </div>
             </div>
@@ -280,16 +416,11 @@
             </div>
             <div style="height: 8px; background: var(--bg-elevated); border-radius: 4px; overflow: hidden;">
               <div id="dubbing-progress-bar"
-                style="height: 100%; width: 0%; background: var(--accent); border-radius: 4px; transition: width 0.3s ease;">
-              </div>
+                style="height: 100%; width: 0%; background: var(--accent); border-radius: 4px;"></div>
             </div>
           </div>
           <div id="dubbing-status" class="status hidden"></div>
           <div id="dubbing-result" class="hidden" style="margin-top: 2rem; text-align: center;">
-            <div class="success-icon" style="font-size:3rem; margin-bottom:1rem">🎬</div>
-            <p style="color:var(--accent); font-weight:600; font-size:1.1rem">Dubbed Video is Ready!</p>
-            <p style="font-size:0.9rem; color:var(--text-muted); margin:0.5rem 0 1.5rem">The video now contains 2 audio
-              tracks: <br> 1. Original 2. Dubbed</p>
             <button class="btn primary" id="dubbing-download-btn" style="width:100%">Download Dubbed Video</button>
           </div>
         </div>
@@ -298,8 +429,8 @@
       <!-- Web Scraper Tab -->
       <section id="scraper" class="panel">
         <div class="card">
-          <h2>Web Scraper</h2>
-          <p class="hint">Extract text content from JS-heavy or protected websites</p>
+          <h2>Advanced JS Web Scraper</h2>
+          <p class="hint">Extract text content from JS-heavy or protected websites (Puppeteer/Playwright emulation)</p>
           <form id="scraper-form" class="form">
             <div class="field">
               <label for="scraper-url">Target URL</label>

@@ -5,14 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>API Documentation - Media Tools</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <style>
+        /* Same styles as before, ensuring consistency */
         body {
             margin: 0;
             padding: 0;
@@ -41,15 +40,10 @@
             margin-bottom: 10px;
         }
 
-        .doc-header p {
-            color: var(--text-dim);
-            font-size: 1.2rem;
-        }
-
         .auth-notice {
-            background: rgba(239, 68, 68, 0.1);
-            border: 1px solid rgba(239, 68, 68, 0.3);
-            color: #fca5a5;
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            color: #93c5fd;
             padding: 15px;
             border-radius: 10px;
             margin-bottom: 30px;
@@ -63,12 +57,6 @@
             padding: 30px;
             margin-bottom: 30px;
             backdrop-filter: blur(10px);
-            transition: transform 0.3s ease;
-        }
-
-        .endpoint-card:hover {
-            transform: translateY(-3px);
-            border-color: rgba(255, 255, 255, 0.2);
         }
 
         .method-badge {
@@ -79,58 +67,50 @@
             font-size: 0.9rem;
             margin-right: 15px;
             text-transform: uppercase;
-        }
-
-        .method-post {
             background: rgba(59, 130, 246, 0.2);
             color: #60a5fa;
             border: 1px solid rgba(59, 130, 246, 0.3);
-        }
-
-        .method-get {
-            background: rgba(16, 185, 129, 0.2);
-            color: #34d399;
-            border: 1px solid rgba(16, 185, 129, 0.3);
         }
 
         .endpoint-url {
             font-family: 'Fira Code', monospace;
             font-size: 1.1rem;
             color: var(--text-light);
+            word-break: break-all;
         }
 
         .endpoint-title {
             display: flex;
             align-items: center;
             margin-bottom: 15px;
-        }
-
-        .param-table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 20px 0;
-            font-size: 0.95rem;
-        }
-
-        .param-table th {
-            text-align: left;
-            color: var(--text-dim);
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            padding: 10px;
-        }
-
-        .param-table td {
-            padding: 10px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
-            color: var(--text-light);
+            flex-wrap: wrap;
+            gap: 10px;
         }
 
         .code-block {
             margin-top: 20px;
             border-radius: 10px;
-            overflow: hidden;
+            overflow-x: auto;
             background: #1e1e1e;
             font-size: 0.9rem;
+            position: relative;
+        }
+
+        .copy-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #fff;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .copy-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
         }
 
         .nav-back {
@@ -141,30 +121,23 @@
             font-weight: 600;
         }
 
-        .nav-back:hover {
-            text-decoration: underline;
+        .param-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 0.95rem;
         }
 
-        .tabs {
-            display: flex;
-            gap: 10px;
-            margin-bottom: 10px;
+        .param-table th,
+        .param-table td {
+            padding: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            text-align: left;
         }
 
-        .tab-btn {
-            background: rgba(255, 255, 255, 0.05);
-            border: none;
-            color: var(--text-dim);
-            padding: 8px 16px;
-            border-radius: 6px;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 0.9rem;
-        }
-
-        .tab-btn.active {
-            background: var(--primary);
-            color: white;
+        .api-key-highlight {
+            color: var(--accent);
+            font-weight: bold;
         }
     </style>
 </head>
@@ -172,294 +145,133 @@
 <body>
 
     <div class="doc-container">
-        <a href="index.html" class="nav-back">← Back to App</a>
+        <a href="/" class="nav-back">← Back to App</a>
 
         <div class="doc-header">
             <h1>API Documentation</h1>
-            <p>Direct access to powerful media tools. Authentication required.</p>
+            <p>Integrate our powerful media tools directly into your applications.</p>
         </div>
 
-        <div class="auth-notice">
-            <strong>⚠️ Authentication Required</strong><br>
-            All API endpoints require the <code>X-API-Key</code> header (or <code>api_key</code> query param).<br>
-            Default Key: <code>123456</code>
+        <div class="auth-notice" id="auth-status">
+            Loading authentication status...
         </div>
 
         <div class="endpoint-card">
-            <div class="endpoint-title">
-                <span class="method-badge method-post">AUTH</span>
-                <span class="endpoint-url">Authentication</span>
-            </div>
-            <p>All API endpoints require a fixed API Key.</p>
-            <p>Pass the key via Header <code>X-API-Key: YOUR_KEY</code> or Query Parameter <code>?api_key=YOUR_KEY</code>.</p>
-            <p>Default Key: <code>123456</code> (Configurable in backend)</p>
+            <h3>Authentication</h3>
+            <p>Pass your API Key via Header `X-API-Key` or Query Parameter `?api_key=...`.</p>
+            <p>Current Key: <code id="user-api-key" class="api-key-highlight">LOGIN_REQUIRED</code></p>
         </div>
 
-        <!-- Section: Video Download -->
-        <div class="endpoint-card">
-            <div class="endpoint-title">
-                <span class="method-badge method-post">POST</span>
-                <span class="endpoint-url">/api/download</span>
-            </div>
-            <p>Start a video download from YouTube, Facebook, TikTok, or Instagram.</p>
-
-            <h3>Parameters (JSON)</h3>
-            <table class="param-table">
-                <tr>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Required</th>
-                    <th>Description</th>
-                </tr>
-                <tr>
-                    <td>url</td>
-                    <td>string</td>
-                    <td>Yes</td>
-                    <td>Video URL to download.</td>
-                </tr>
-                <tr>
-                    <td>format_id</td>
-                    <td>string</td>
-                    <td>No</td>
-                    <td>"best", "worst", or specific ID (default: "best").</td>
-                </tr>
-                <tr>
-                    <td>audio_only</td>
-                    <td>boolean</td>
-                    <td>No</td>
-                    <td>Set true to extract MP3 (default: false).</td>
-                </tr>
-            </table>
-
-            <h3>Example Request</h3>
-            <div class="tabs">
-                <button class="tab-btn active" onclick="showCode(this, 'curl-dl')">cURL</button>
-                <button class="tab-btn" onclick="showCode(this, 'py-dl')">Python</button>
-                <button class="tab-btn" onclick="showCode(this, 'node-dl')">Node.js</button>
-            </div>
-
-            <div id="curl-dl" class="code-block">
-                <pre><code class="language-bash">curl -X POST http://localhost:5000/api/download \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://www.youtube.com/watch?v=example", "audio_only": false}'</code></pre>
-            </div>
-
-            <div id="py-dl" class="code-block" style="display:none">
-                <pre><code class="language-python">import requests
-
-url = "http://localhost:5000/api/download"
-payload = {"url": "https://www.youtube.com/watch?v=example", "audio_only": False}
-headers = {"Content-Type": "application/json"}
-
-response = requests.post(url, json=payload, headers=headers)
-print(response.json()) # Returns {"task_id": "..."}</code></pre>
-            </div>
-
-            <div id="node-dl" class="code-block" style="display:none">
-                <pre><code class="language-javascript">const axios = require('axios');
-
-axios.post('http://localhost:5000/api/download', {
-    url: 'https://www.youtube.com/watch?v=example',
-    audio_only: false
-}).then(res => {
-    console.log(res.data); // { task_id: '...' }
-});</code></pre>
-            </div>
-        </div>
-
-        <!-- Section: Metadata & Transcript -->
-        <div class="endpoint-card">
-            <div class="endpoint-title">
-                <span class="method-badge method-post">POST</span>
-                <span class="endpoint-url">/api/metadata</span>
-            </div>
-            <p>Get detailed metadata and full transcript (if available) for a video.</p>
-
-            <h3>Parameters (JSON)</h3>
-            <table class="param-table">
-                <tr>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Required</th>
-                    <th>Description</th>
-                </tr>
-                <tr>
-                    <td>url</td>
-                    <td>string</td>
-                    <td>Yes</td>
-                    <td>Video URL.</td>
-                </tr>
-            </table>
-
-            <h3>Example Request</h3>
-            <div class="code-block">
-                <pre><code class="language-bash">curl -X POST http://localhost:5000/api/metadata \
-  -H "Content-Type: application/json" \
-  -d '{"url": "https://www.youtube.com/watch?v=example"}'</code></pre>
-            </div>
-        </div>
-
-        <!-- Section: AI Dubbing -->
-        <div class="endpoint-card">
-            <div class="endpoint-title">
-                <span class="method-badge method-post">POST</span>
-                <span class="endpoint-url">/api/dubbing</span>
-            </div>
-            <p>Start an AI dubbing task with translation and voice synthesis.</p>
-
-            <h3>Parameters (Form Data)</h3>
-            <table class="param-table">
-                <tr>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Description</th>
-                </tr>
-                <tr>
-                    <td>youtube_url</td>
-                    <td>string</td>
-                    <td>YouTube Video URL (required if no file).</td>
-                </tr>
-                <tr>
-                    <td>file</td>
-                    <td>file</td>
-                    <td>Video file upload (required if no URL).</td>
-                </tr>
-                <tr>
-                    <td>target_lang</td>
-                    <td>string</td>
-                    <td>Target language code (e.g., "es", "hi", "fr").</td>
-                </tr>
-                <tr>
-                    <td>voice_provider</td>
-                    <td>string</td>
-                    <td>"elevenlabs" or "free" (default: "elevenlabs").</td>
-                </tr>
-                <tr>
-                    <td>groq_api_key</td>
-                    <td>string</td>
-                    <td>Optional. For high-quality transcription.</td>
-                </tr>
-            </table>
-
-            <h3>Example Request (Python)</h3>
-            <div class="code-block">
-                <pre><code class="language-python">import requests
-
-url = "http://localhost:5000/api/dubbing"
-data = {
-    "youtube_url": "https://youtu.be/example",
-    "target_lang": "es",
-    "voice_provider": "free",
-    "free_voice": "male"
-}
-
-response = requests.post(url, data=data)
-print(response.json()) # Returns {"task_id": "..."}</code></pre>
-            </div>
-        </div>
-
-        <!-- Section: Remove Background -->
-        <div class="endpoint-card">
-            <div class="endpoint-title">
-                <span class="method-badge method-post">POST</span>
-                <span class="endpoint-url">/api/remove-background</span>
-            </div>
-            <p>Remove background from an image.</p>
-
-            <h3>Parameters (Form Data)</h3>
-            <table class="param-table">
-                <tr>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Description</th>
-                </tr>
-                <tr>
-                    <td>file</td>
-                    <td>file</td>
-                    <td>Image file (JPG, PNG). required.</td>
-                </tr>
-                <tr>
-                    <td>model</td>
-                    <td>string</td>
-                    <td>Model name (default: "isnet-general-use").</td>
-                </tr>
-            </table>
-        </div>
-
-        <!-- Section: Compress -->
-        <div class="endpoint-card">
-            <div class="endpoint-title">
-                <span class="method-badge method-post">POST</span>
-                <span class="endpoint-url">/api/compress</span>
-            </div>
-            <p>Compress image or video to reduce file size.</p>
-
-            <h3>Parameters (Form Data)</h3>
-            <table class="param-table">
-                <tr>
-                    <th>Name</th>
-                    <th>Type</th>
-                    <th>Description</th>
-                </tr>
-                <tr>
-                    <td>file</td>
-                    <td>file</td>
-                    <td>Image or Video file. required.</td>
-                </tr>
-                <tr>
-                    <td>mode</td>
-                    <td>string</td>
-                    <td>Compression level/preset (e.g., "70" or "fast").</td>
-                </tr>
-            </table>
-        </div>
+        <!-- Dynamic Content Generates Here -->
+        <div id="api-endpoints"></div>
 
         <footer
-            style="text-align: center; margin-top: 80px; padding-bottom: 20px; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 40px;">
-            <p>Made by <strong>Nisarautomates.com</strong>, Founder is <strong>Hasnain Nisar</strong>.<br>You can google
-                him, Thanks for using this.</p>
+            style="text-align: center; margin-top: 50px; color: var(--text-dim); border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px;">
+            <p>Media Tools Suite API</p>
         </footer>
-
     </div>
 
     <script>
-        hljs.highlightAll();
+        const endpoints = [
+            {
+                method: "POST",
+                path: "/api/scraper/tiktok",
+                desc: "Scrape TikTok videos, user profiles, or hashtags.",
+                body: '{"type": "video", "query": "https://www.tiktok.com/@user/video/..."}'
+            },
+            {
+                method: "POST",
+                path: "/api/scraper/instagram",
+                desc: "Scrape Instagram posts or profiles.",
+                body: '{"type": "post", "query": "https://www.instagram.com/p/..."}'
+            },
+            {
+                method: "POST",
+                path: "/api/scraper/facebook",
+                desc: "Scrape Facebook posts or videos.",
+                body: '{"type": "post", "query": "https://www.facebook.com/..."}'
+            },
+            {
+                method: "POST",
+                path: "/api/scraper/twitter",
+                desc: "Scrape Tweets or User Profiles.",
+                body: '{"type": "tweet", "query": "https://twitter.com/..."}'
+            },
+            {
+                method: "POST",
+                path: "/api/download",
+                desc: "Download video/audio from supported platforms.",
+                body: '{"url": "https://...", "quality": "best", "audio_only": false}'
+            }
+        ];
 
-        // Auto-detect current server URL and update all examples
-        const API_BASE = window.location.origin; // e.g., http://localhost:5000 or https://yourdomain.com
+        async function initDocs() {
+            const baseUrl = window.location.origin;
+            let apiKey = "YOUR_API_KEY";
+            const sessionToken = localStorage.getItem("session_token");
+            const authStatusEl = document.getElementById("auth-status");
+            const keyEl = document.getElementById("user-api-key");
 
-        function updateApiUrls() {
-            // Find all code blocks and replace localhost:5000 with actual URL
-            document.querySelectorAll('code').forEach(block => {
-                if (block.textContent.includes('http://localhost:5000')) {
-                    block.textContent = block.textContent.replace(/http:\/\/localhost:5000/g, API_BASE);
-                    // Re-highlight after content change
-                    hljs.highlightElement(block);
+            // Check Auth
+            if (sessionToken) {
+                try {
+                    const res = await fetch('/api/auth/verify', { headers: { "X-Session-Token": sessionToken } });
+                    const data = await res.json();
+                    if (res.ok && data.status === "valid") {
+                        apiKey = data.api_key;
+                        authStatusEl.innerHTML = `<strong>✅ Authenticated</strong><br>You are logged in. Your API Key is populated below.`;
+                        authStatusEl.style.color = "#6ee7b7";
+                        authStatusEl.style.borderColor = "rgba(16, 185, 129, 0.3)";
+                        authStatusEl.style.background = "rgba(16, 185, 129, 0.1)";
+                        keyEl.textContent = apiKey;
+                    } else {
+                        throw new Error("Invalid session");
+                    }
+                } catch {
+                    authStatusEl.innerHTML = `<strong>ℹ️ Public Access</strong><br>Log in to get your personal API Key for higher limits.`;
+                    keyEl.textContent = "LOGIN_REQUIRED";
                 }
+            } else {
+                authStatusEl.innerHTML = `<strong>ℹ️ Public Access</strong><br><a href="/" style="color:white;text-decoration:underline;">Log in</a> to view your API Key.`;
+            }
+
+            // Render Endpoints
+            const container = document.getElementById("api-endpoints");
+            endpoints.forEach(ep => {
+                const fullUrl = baseUrl + ep.path;
+                const curl = `curl -X ${ep.method} "${fullUrl}" \\
+  -H "X-API-Key: ${apiKey}" \\
+  -H "Content-Type: application/json" \\
+  -d '${ep.body}'`;
+
+                const html = `
+                <div class="endpoint-card">
+                    <div class="endpoint-title">
+                        <span class="method-badge">${ep.method}</span>
+                        <span class="endpoint-url">${fullUrl}</span>
+                    </div>
+                    <p>${ep.desc}</p>
+                    <div class="code-block">
+                        <button class="copy-btn" onclick="copyToClipboard(this)">Copy</button>
+                        <pre><code class="language-bash">${curl}</code></pre>
+                    </div>
+                </div>`;
+                container.innerHTML += html;
             });
+
+            hljs.highlightAll();
         }
 
-        // Run on page load
-        updateApiUrls();
+        window.copyToClipboard = (btn) => {
+            const code = btn.nextElementSibling.innerText;
+            navigator.clipboard.writeText(code);
+            const original = btn.textContent;
+            btn.textContent = "Copied!";
+            setTimeout(() => btn.textContent = original, 2000);
+        };
 
-        function showCode(btn, id) {
-            // Toggle active button
-            const group = btn.parentElement;
-            group.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-            btn.classList.add('active');
-
-            // Toggle code block
-            const container = group.parentElement;
-            const blocks = [container.querySelector('#curl-dl'), container.querySelector('#py-dl'), container.querySelector('#node-dl')];
-
-            blocks.forEach(b => {
-                if (b) b.style.display = 'none';
-            });
-            const target = container.querySelector('#' + id);
-            if (target) target.style.display = 'block';
-        }
+        initDocs();
     </script>
-
 </body>
 
 </html>
