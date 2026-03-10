@@ -1,0 +1,19 @@
+{
+  "name": "workspace",
+  "version": "1.0.0",
+  "description": "Video downloader, metadata scraper, and image background remover — **no API keys required**.",
+  "main": "deploy.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "axios": "^1.13.6",
+    "fb-video-downloader": "^1.0.3",
+    "instagram-scraper": "^1.0.6",
+    "tiktok-scraper": "^1.4.36",
+    "ytdl-core": "^4.11.5"
+  }
+}
