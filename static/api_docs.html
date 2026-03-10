@@ -5,13 +5,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>API Documentation - Media Tools</title>
+    <meta name="robots" content="noindex, nofollow">
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet"
         href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
     <style>
-        /* Same styles as before, ensuring consistency */
         body {
             margin: 0;
             padding: 0;
@@ -139,13 +139,39 @@
             color: var(--accent);
             font-weight: bold;
         }
+
+        .section-header {
+            font-size: 1.5rem;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a78bfa;
+        }
+
+        .param-list {
+            margin: 10px 0;
+            padding-left: 20px;
+            font-size: 0.9rem;
+            color: #d1d5db;
+        }
+
+        .param-list li {
+            margin-bottom: 5px;
+        }
+
+        .param-list code {
+            background: rgba(255,255,255,0.08);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+        }
     </style>
 </head>
 
 <body>
 
     <div class="doc-container">
-        <a href="/" class="nav-back">← Back to App</a>
+        <a href="/" class="nav-back">&larr; Back to App</a>
 
         <div class="doc-header">
             <h1>API Documentation</h1>
@@ -158,11 +184,10 @@
 
         <div class="endpoint-card">
             <h3>Authentication</h3>
-            <p>Pass your API Key via Header `X-API-Key` or Query Parameter `?api_key=...`.</p>
+            <p>Pass your API Key via Header <code>X-API-Key</code> or Query Parameter <code>?api_key=...</code>.</p>
             <p>Current Key: <code id="user-api-key" class="api-key-highlight">LOGIN_REQUIRED</code></p>
         </div>
 
-        <!-- Dynamic Content Generates Here -->
         <div id="api-endpoints"></div>
 
         <footer
@@ -172,37 +197,194 @@
     </div>
 
     <script>
-        const endpoints = [
+        const sections = [
             {
-                method: "POST",
-                path: "/api/scraper/tiktok",
-                desc: "Scrape TikTok videos, user profiles, or hashtags.",
-                body: '{"type": "video", "query": "https://www.tiktok.com/@user/video/..."}'
+                title: "Media Downloads",
+                endpoints: [
+                    {
+                        method: "POST",
+                        path: "/api/download",
+                        desc: "Download video/audio from supported platforms (YouTube, TikTok, Instagram, Facebook).",
+                        body: '{"url": "https://www.youtube.com/watch?v=...", "quality": "best", "audio_only": false}',
+                        params: [
+                            { name: "url", required: true, desc: "Video URL" },
+                            { name: "quality", required: false, desc: "Video quality: best, 720p, 480p, 360p" },
+                            { name: "audio_only", required: false, desc: "Download audio only (true/false)" },
+                        ]
+                    },
+                ]
             },
             {
-                method: "POST",
-                path: "/api/scraper/instagram",
-                desc: "Scrape Instagram posts or profiles.",
-                body: '{"type": "post", "query": "https://www.instagram.com/p/..."}'
+                title: "Web Scraping",
+                endpoints: [
+                    {
+                        method: "POST",
+                        path: "/api/scraper/website",
+                        desc: "Crawl a website and extract content as Markdown.",
+                        body: '{"url": "https://example.com", "max_depth": 2, "max_pages": 10}',
+                        params: [
+                            { name: "url", required: true, desc: "Starting URL to crawl" },
+                            { name: "max_depth", required: false, desc: "Maximum crawl depth (default: 2)" },
+                            { name: "max_pages", required: false, desc: "Maximum pages to crawl (default: 10)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scrape-js",
+                        desc: "Scrape JavaScript-rendered content using headless browser.",
+                        body: '{"url": "https://example.com", "wait_until": "networkidle"}',
+                        params: [
+                            { name: "url", required: true, desc: "URL to scrape" },
+                            { name: "wait_until", required: false, desc: "Wait strategy: networkidle, load, domcontentloaded" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/metadata",
+                        desc: "Extract video metadata (title, description, formats, transcript).",
+                        body: '{"url": "https://www.youtube.com/watch?v=..."}',
+                        params: [
+                            { name: "url", required: true, desc: "Video URL" },
+                            { name: "browser", required: false, desc: "Use browser for extraction (true/false)" },
+                        ]
+                    },
+                ]
             },
             {
-                method: "POST",
-                path: "/api/scraper/facebook",
-                desc: "Scrape Facebook posts or videos.",
-                body: '{"type": "post", "query": "https://www.facebook.com/..."}'
+                title: "Social Media Scrapers",
+                endpoints: [
+                    {
+                        method: "POST",
+                        path: "/api/scraper/tiktok",
+                        desc: "Scrape TikTok videos, user profiles, or hashtags.",
+                        body: '{"type": "video", "query": "https://www.tiktok.com/@user/video/..."}',
+                        params: [
+                            { name: "query", required: true, desc: "TikTok URL or username/hashtag" },
+                            { name: "type", required: false, desc: "Type: video, user, hashtag (default: video)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scraper/instagram",
+                        desc: "Scrape Instagram posts, profiles, or hashtags.",
+                        body: '{"type": "post", "query": "https://www.instagram.com/p/..."}',
+                        params: [
+                            { name: "query", required: true, desc: "Instagram URL or username/hashtag" },
+                            { name: "type", required: false, desc: "Type: post, profile, hashtag (default: post)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scraper/facebook",
+                        desc: "Scrape Facebook posts, pages, or videos.",
+                        body: '{"type": "post", "query": "https://www.facebook.com/..."}',
+                        params: [
+                            { name: "query", required: true, desc: "Facebook URL or page name" },
+                            { name: "type", required: false, desc: "Type: post, page, video (default: post)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scraper/twitter",
+                        desc: "Scrape tweets, user profiles, or search Twitter/X.",
+                        body: '{"type": "tweet", "query": "https://twitter.com/user/status/..."}',
+                        params: [
+                            { name: "query", required: true, desc: "Tweet URL, username, or search query" },
+                            { name: "type", required: false, desc: "Type: tweet, profile, search (default: tweet)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scraper/reddit",
+                        desc: "Scrape Reddit posts, subreddits, users, or search.",
+                        body: '{"type": "subreddit", "query": "programming"}',
+                        params: [
+                            { name: "query", required: true, desc: "Subreddit name, post URL, username, or search query" },
+                            { name: "type", required: false, desc: "Type: post, subreddit, user, search (default: post)" },
+                        ]
+                    },
+                ]
             },
             {
-                method: "POST",
-                path: "/api/scraper/twitter",
-                desc: "Scrape Tweets or User Profiles.",
-                body: '{"type": "tweet", "query": "https://twitter.com/..."}'
+                title: "Business & Lead Scrapers",
+                endpoints: [
+                    {
+                        method: "POST",
+                        path: "/api/scraper/google-maps",
+                        desc: "Search Google Maps for business listings.",
+                        body: '{"query": "restaurants", "location": "New York"}',
+                        params: [
+                            { name: "query", required: true, desc: "Business type or name to search" },
+                            { name: "location", required: false, desc: "Location to search in" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scraper/linkedin",
+                        desc: "Scrape public LinkedIn profile data.",
+                        body: '{"url": "https://www.linkedin.com/in/username", "extract_email": true}',
+                        params: [
+                            { name: "url", required: true, desc: "LinkedIn profile URL" },
+                            { name: "extract_email", required: false, desc: "Predict email address (true/false)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scraper/ecommerce",
+                        desc: "Scrape product data from Amazon, eBay, Shopify, and other e-commerce sites.",
+                        body: '{"url": "https://www.amazon.com/dp/..."}',
+                        params: [
+                            { name: "url", required: true, desc: "Product page URL" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/scraper/facebook-ads",
+                        desc: "Search Facebook Ad Library for active/inactive ads.",
+                        body: '{"type": "search", "query": "Nike", "country": "US"}',
+                        params: [
+                            { name: "query", required: true, desc: "Brand name, keyword, or page ID" },
+                            { name: "type", required: false, desc: "Type: search, page (default: search)" },
+                            { name: "country", required: false, desc: "Country code (default: US)" },
+                        ]
+                    },
+                ]
             },
             {
-                method: "POST",
-                path: "/api/download",
-                desc: "Download video/audio from supported platforms.",
-                body: '{"url": "https://...", "quality": "best", "audio_only": false}'
-            }
+                title: "Utilities",
+                endpoints: [
+                    {
+                        method: "POST",
+                        path: "/api/scraper/email-verifier",
+                        desc: "Verify email addresses (single or bulk). Checks format, domain, MX records, and optionally SMTP.",
+                        body: '{"email": "user@example.com", "check_smtp": false}',
+                        params: [
+                            { name: "email", required: false, desc: "Single email to verify" },
+                            { name: "emails", required: false, desc: "Array of emails for bulk verification" },
+                            { name: "check_smtp", required: false, desc: "Perform SMTP check (slower, default: false)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/compress",
+                        desc: "Compress images and media files.",
+                        body: "multipart/form-data with 'file' field",
+                        params: [
+                            { name: "file", required: true, desc: "File to compress (multipart upload)" },
+                            { name: "quality", required: false, desc: "Compression quality (1-100)" },
+                        ]
+                    },
+                    {
+                        method: "POST",
+                        path: "/api/remove-background",
+                        desc: "Remove background from images using AI.",
+                        body: "multipart/form-data with 'file' field",
+                        params: [
+                            { name: "file", required: true, desc: "Image file (multipart upload)" },
+                        ]
+                    },
+                ]
+            },
         ];
 
         async function initDocs() {
@@ -212,14 +394,13 @@
             const authStatusEl = document.getElementById("auth-status");
             const keyEl = document.getElementById("user-api-key");
 
-            // Check Auth
             if (sessionToken) {
                 try {
                     const res = await fetch('/api/auth/verify', { headers: { "X-Session-Token": sessionToken } });
                     const data = await res.json();
                     if (res.ok && data.status === "valid") {
                         apiKey = data.api_key;
-                        authStatusEl.innerHTML = `<strong>✅ Authenticated</strong><br>You are logged in. Your API Key is populated below.`;
+                        authStatusEl.innerHTML = `<strong>Authenticated</strong><br>You are logged in. Your API Key is populated below.`;
                         authStatusEl.style.color = "#6ee7b7";
                         authStatusEl.style.borderColor = "rgba(16, 185, 129, 0.3)";
                         authStatusEl.style.background = "rgba(16, 185, 129, 0.1)";
@@ -228,35 +409,54 @@
                         throw new Error("Invalid session");
                     }
                 } catch {
-                    authStatusEl.innerHTML = `<strong>ℹ️ Public Access</strong><br>Log in to get your personal API Key for higher limits.`;
+                    authStatusEl.innerHTML = `<strong>Public Access</strong><br>Log in to get your personal API Key for higher limits.`;
                     keyEl.textContent = "LOGIN_REQUIRED";
                 }
             } else {
-                authStatusEl.innerHTML = `<strong>ℹ️ Public Access</strong><br><a href="/" style="color:white;text-decoration:underline;">Log in</a> to view your API Key.`;
+                authStatusEl.innerHTML = `<strong>Public Access</strong><br><a href="/" style="color:white;text-decoration:underline;">Log in</a> to view your API Key.`;
             }
 
-            // Render Endpoints
             const container = document.getElementById("api-endpoints");
-            endpoints.forEach(ep => {
-                const fullUrl = baseUrl + ep.path;
-                const curl = `curl -X ${ep.method} "${fullUrl}" \\
-  -H "X-API-Key: ${apiKey}" \\
-  -H "Content-Type: application/json" \\
-  -d '${ep.body}'`;
 
-                const html = `
-                <div class="endpoint-card">
-                    <div class="endpoint-title">
-                        <span class="method-badge">${ep.method}</span>
-                        <span class="endpoint-url">${fullUrl}</span>
-                    </div>
-                    <p>${ep.desc}</p>
-                    <div class="code-block">
-                        <button class="copy-btn" onclick="copyToClipboard(this)">Copy</button>
-                        <pre><code class="language-bash">${curl}</code></pre>
-                    </div>
-                </div>`;
-                container.innerHTML += html;
+            sections.forEach(section => {
+                let sectionHtml = `<h2 class="section-header">${section.title}</h2>`;
+
+                section.endpoints.forEach(ep => {
+                    const fullUrl = baseUrl + ep.path;
+                    const isMultipart = ep.body.startsWith("multipart");
+                    let curl;
+                    if (isMultipart) {
+                        curl = `curl -X ${ep.method} "${fullUrl}" \\\n  -H "X-API-Key: ${apiKey}" \\\n  -F "file=@image.jpg"`;
+                    } else {
+                        curl = `curl -X ${ep.method} "${fullUrl}" \\\n  -H "X-API-Key: ${apiKey}" \\\n  -H "Content-Type: application/json" \\\n  -d '${ep.body}'`;
+                    }
+
+                    let paramsHtml = '';
+                    if (ep.params && ep.params.length) {
+                        paramsHtml = '<ul class="param-list">';
+                        ep.params.forEach(p => {
+                            const req = p.required ? '<strong style="color:#f87171;">(required)</strong>' : '<em style="color:#9ca3af;">(optional)</em>';
+                            paramsHtml += `<li><code>${p.name}</code> ${req} &mdash; ${p.desc}</li>`;
+                        });
+                        paramsHtml += '</ul>';
+                    }
+
+                    sectionHtml += `
+                    <div class="endpoint-card">
+                        <div class="endpoint-title">
+                            <span class="method-badge">${ep.method}</span>
+                            <span class="endpoint-url">${ep.path}</span>
+                        </div>
+                        <p>${ep.desc}</p>
+                        ${paramsHtml}
+                        <div class="code-block">
+                            <button class="copy-btn" onclick="copyToClipboard(this)">Copy</button>
+                            <pre><code class="language-bash">${curl}</code></pre>
+                        </div>
+                    </div>`;
+                });
+
+                container.innerHTML += sectionHtml;
             });
 
             hljs.highlightAll();

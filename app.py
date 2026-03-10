@@ -84,7 +84,7 @@ FIXED_API_KEY = auth.get_api_key()
 def check_authentication():
     """Check authentication for protected routes."""
     # Public routes (no auth required)
-    public_routes = ['/health', '/api/auth/login', '/api/auth/logout', '/', '/api_docs.html']
+    public_routes = ['/health', '/api/auth/login', '/api/auth/logout', '/', '/api_docs.html', '/robots.txt']
     
     if request.path in public_routes or request.path.startswith('/static') or request.path.endswith('.html') or request.path.endswith('.css') or request.path.endswith('.js'):
         return
@@ -92,6 +92,28 @@ def check_authentication():
     # Auth is optional for all tool usage as per request
     # "Normal tool use available to all users"
     return
+
+
+@app.after_request
+def add_anti_bot_headers(response):
+    """Prevent search engines from indexing API endpoints."""
+    if request.path.startswith('/api/'):
+        response.headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive, nosnippet'
+    return response
+
+
+@app.route("/robots.txt")
+def robots_txt():
+    """Block search engine crawlers from API routes."""
+    content = (
+        "User-agent: *\n"
+        "Disallow: /api/\n"
+        "Disallow: /downloads/\n"
+        "Disallow: /uploads/\n"
+        "Allow: /\n"
+        "Allow: /api_docs.html\n"
+    )
+    return content, 200, {'Content-Type': 'text/plain'}
 
 # === Authentication Routes ===
 @app.route("/api/auth/login", methods=["POST"])

@@ -2,24 +2,19 @@
 TikTok Scraper - Extract data from TikTok videos using yt-dlp for robustness.
 """
 import yt_dlp
-import sys
+from scrapers.stealth import get_ydl_opts
+
 
 def scrape_tiktok_video(url: str) -> dict:
     """
     Scrape TikTok video metadata using yt-dlp.
     """
-    ydl_opts = {
-        'quiet': True,
-        'no_warnings': True,
-        'skip_download': True,
-        'extract_flat': False,
-        'user_agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
-    }
-    
+    ydl_opts = get_ydl_opts({"extract_flat": False})
+
     try:
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(url, download=False)
-            
+
             return {
                 'status': 'success',
                 'platform': 'tiktok',
@@ -32,7 +27,7 @@ def scrape_tiktok_video(url: str) -> dict:
                 },
                 'statistics': {
                     'views': info.get('view_count'),
-                    'likes': info.get('like_count'), 
+                    'likes': info.get('like_count'),
                     'comments': info.get('comment_count'),
                     'shares': info.get('repost_count')
                 },
@@ -40,17 +35,18 @@ def scrape_tiktok_video(url: str) -> dict:
                     'title': info.get('track'),
                     'artist': info.get('artist')
                 },
-                'download_url': info.get('url'), # Direct video URL
+                'download_url': info.get('url'),
                 'timestamp': info.get('timestamp')
             }
     except Exception as e:
         return {'status': 'error', 'error': str(e)}
 
+
 def scrape_tiktok_user(username: str) -> dict:
     """Scrape user info (limited via yt-dlp playlist logic or just link)."""
-    # yt-dlp supports user profiles as playlists
     url = f"https://www.tiktok.com/@{username}"
-    return scrape_tiktok_video(url) # Re-use generic checker
+    return scrape_tiktok_video(url)
+
 
 def scrape_tiktok_hashtag(tag: str) -> dict:
     url = f"https://www.tiktok.com/tag/{tag}"
